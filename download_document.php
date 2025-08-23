@@ -3,9 +3,11 @@
  * Document Download Handler for AI-Powered Journal Article Generator
  * 
  * This script handles:
- * - Converting AI-generated text to DOCX format using PHPWord
- * - Converting AI-generated text to PDF format using TCPDF
+ * - Converting AI-generated text to DOCX format using simple generation
+ * - Converting AI-generated text to PDF format using simple generation
  * - File download with proper headers
+ * 
+ * Note: This version uses simple document generation without external libraries
  */
 
 // Include configuration
@@ -57,10 +59,10 @@ try {
     // Generate document based on format
     switch ($format) {
         case 'docx':
-            $filePath = generateDOCX($content);
+            $filePath = generateSimpleDOCX($content);
             break;
         case 'pdf':
-            $filePath = generatePDF($content);
+            $filePath = generateSimplePDF($content);
             break;
         case 'txt':
             $filePath = generateTXT($content);
@@ -102,84 +104,7 @@ echo json_encode($response, JSON_UNESCAPED_UNICODE);
 exit;
 
 /**
- * Generate DOCX document using PHPWord
- */
-function generateDOCX($content) {
-    // Check if PHPWord is available
-    if (!class_exists('PhpOffice\PhpWord\PhpWord')) {
-        // Try to include PHPWord manually
-        $phpWordPath = 'vendor/autoload.php';
-        if (file_exists($phpWordPath)) {
-            require_once $phpWordPath;
-        } else {
-            // Create a simple DOCX using basic PHP
-            return generateSimpleDOCX($content);
-        }
-    }
-
-    try {
-        // Create new PHPWord instance
-        $phpWord = new \PhpOffice\PhpWord\PhpWord();
-        
-        // Add styles
-        $phpWord->addTitleStyle(1, ['bold' => true, 'size' => 16], ['spaceAfter' => 240]);
-        $phpWord->addTitleStyle(2, ['bold' => true, 'size' => 14], ['spaceAfter' => 240]);
-        $phpWord->addTitleStyle(3, ['bold' => true, 'size' => 12], ['spaceAfter' => 240]);
-        
-        // Add paragraph style
-        $paragraphStyle = [
-            'spaceAfter' => 120,
-            'spaceBefore' => 120,
-            'indent' => 0.5
-        ];
-        
-        // Create section
-        $section = $phpWord->addSection();
-        
-        // Add title
-        $section->addTitle('Generated Article', 1);
-        $section->addTextBreak(1);
-        
-        // Process content and add to document
-        $paragraphs = explode("\n\n", $content);
-        
-        foreach ($paragraphs as $paragraph) {
-            $paragraph = trim($paragraph);
-            if (empty($paragraph)) continue;
-            
-            // Check if it's a section header
-            if (preg_match('/^([A-Z][^:]*):/', $paragraph, $matches)) {
-                $section->addTitle($matches[1], 2);
-            } else {
-                $section->addText($paragraph, null, $paragraphStyle);
-            }
-        }
-        
-        // Create downloads directory if it doesn't exist
-        $downloadDir = 'downloads';
-        if (!is_dir($downloadDir)) {
-            mkdir($downloadDir, 0755, true);
-        }
-        
-        // Generate filename
-        $filename = 'generated_article_' . date('Y-m-d_H-i-s') . '.docx';
-        $filePath = $downloadDir . '/' . $filename;
-        
-        // Save document
-        $objWriter = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'Word2007');
-        $objWriter->save($filePath);
-        
-        return $filePath;
-        
-    } catch (Exception $e) {
-        logMessage("PHPWord error: " . $e->getMessage(), 'ERROR');
-        // Fallback to simple DOCX generation
-        return generateSimpleDOCX($content);
-    }
-}
-
-/**
- * Generate simple DOCX using basic PHP (fallback)
+ * Generate simple DOCX document using basic PHP
  */
 function generateSimpleDOCX($content) {
     // Create downloads directory if it doesn't exist
@@ -207,15 +132,23 @@ function generateSimpleDOCX($content) {
  * Create basic DOCX content structure
  */
 function createBasicDOCX($content) {
-    // This is a simplified DOCX structure
-    // In production, you should use proper libraries like PHPWord
+    // This is a simplified DOCX structure that creates a basic Word document
+    // It's not as feature-rich as PHPWord but works for basic needs
     
     $xmlContent = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
     <w:body>
         <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Title"/>
+            </w:pPr>
             <w:r>
                 <w:t>Generated Article</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>Generated on: ' . date('Y-m-d H:i:s') . '</w:t>
             </w:r>
         </w:p>';
     
@@ -225,12 +158,25 @@ function createBasicDOCX($content) {
         $paragraph = trim($paragraph);
         if (empty($paragraph)) continue;
         
-        $xmlContent .= '
+        // Check if it's a section header
+        if (preg_match('/^([A-Z][^:]*):/', $paragraph, $matches)) {
+            $xmlContent .= '
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading1"/>
+            </w:pPr>
+            <w:r>
+                <w:t>' . htmlspecialchars($matches[1]) . '</w:t>
+            </w:r>
+        </w:p>';
+        } else {
+            $xmlContent .= '
         <w:p>
             <w:r>
                 <w:t>' . htmlspecialchars($paragraph) . '</w:t>
             </w:r>
         </w:p>';
+        }
     }
     
     $xmlContent .= '
@@ -241,106 +187,7 @@ function createBasicDOCX($content) {
 }
 
 /**
- * Generate PDF document using TCPDF
- */
-function generatePDF($content) {
-    // Check if TCPDF is available
-    if (!class_exists('TCPDF')) {
-        // Try to include TCPDF manually
-        $tcpdfPath = 'vendor/tecnickcom/tcpdf/tcpdf.php';
-        if (file_exists($tcpdfPath)) {
-            require_once $tcpdfPath;
-        } else {
-            // Create a simple PDF using basic PHP
-            return generateSimplePDF($content);
-        }
-    }
-
-    try {
-        // Create new PDF document
-        $pdf = new TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
-        
-        // Set document information
-        $pdf->SetCreator('AI Journal Generator');
-        $pdf->SetAuthor('AI System');
-        $pdf->SetTitle('Generated Article');
-        $pdf->SetSubject('Academic Article');
-        
-        // Set default header data
-        $pdf->SetHeaderData('', 0, 'AI-Powered Journal Article Generator', 'Generated on ' . date('Y-m-d H:i:s'));
-        
-        // Set header and footer fonts
-        $pdf->setHeaderFont([PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN]);
-        $pdf->setFooterFont([PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA]);
-        
-        // Set default monospaced font
-        $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
-        
-        // Set margins
-        $pdf->SetMargins(PDF_MARGIN_LEFT, PDF_MARGIN_TOP, PDF_MARGIN_RIGHT);
-        $pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
-        $pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
-        
-        // Set auto page breaks
-        $pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
-        
-        // Set image scale factor
-        $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-        
-        // Add a page
-        $pdf->AddPage();
-        
-        // Set font
-        $pdf->SetFont('helvetica', '', 12);
-        
-        // Add title
-        $pdf->Cell(0, 10, 'Generated Article', 0, 1, 'C');
-        $pdf->Ln(10);
-        
-        // Process content
-        $paragraphs = explode("\n\n", $content);
-        
-        foreach ($paragraphs as $paragraph) {
-            $paragraph = trim($paragraph);
-            if (empty($paragraph)) continue;
-            
-            // Check if it's a section header
-            if (preg_match('/^([A-Z][^:]*):/', $paragraph, $matches)) {
-                $pdf->SetFont('helvetica', 'B', 14);
-                $pdf->Cell(0, 10, $matches[1], 0, 1, 'L');
-                $pdf->SetFont('helvetica', '', 12);
-                $pdf->Ln(5);
-            } else {
-                // Add paragraph with word wrapping
-                $pdf->MultiCell(0, 10, $paragraph, 0, 'J');
-                $pdf->Ln(5);
-            }
-        }
-        
-        // Create downloads directory if it doesn't exist
-        $downloadDir = 'downloads';
-        if (!is_dir($downloadDir)) {
-            mkdir($downloadDir, 0755, true);
-        }
-        
-        // Generate filename
-        $filename = 'generated_article_' . date('Y-m-d_H-i-s') . '.pdf';
-        $filePath = $downloadDir . '/' . $filename;
-        
-        // Save PDF
-        $pdf->Output($filePath, 'F');
-        
-        return $filePath;
-        
-    } catch (Exception $e) {
-        logMessage("TCPDF error: " . $e->getMessage(), 'ERROR');
-        // Fallback to simple PDF generation
-        return generateSimplePDF($content);
-    }
-}
-
-/**
- * Generate simple PDF using basic PHP (fallback)
+ * Generate simple PDF document using basic PHP
  */
 function generateSimplePDF($content) {
     // Create downloads directory if it doesn't exist
@@ -368,8 +215,8 @@ function generateSimplePDF($content) {
  * Create basic PDF content structure
  */
 function createBasicPDF($content) {
-    // This is a simplified PDF structure
-    // In production, you should use proper libraries like TCPDF
+    // This is a simplified PDF structure that creates a basic PDF document
+    // It's not as feature-rich as TCPDF but works for basic needs
     
     $pdfContent = "%PDF-1.4
 1 0 obj
@@ -398,13 +245,23 @@ endobj
 
 4 0 obj
 <<
-/Length 100
+/Length 200
 >>
 stream
 BT
-/F1 12 Tf
+/F1 16 Tf
 72 720 Td
 (Generated Article) Tj
+ET
+BT
+/F1 12 Tf
+72 700 Td
+(Generated on: " . date('Y-m-d H:i:s') . ") Tj
+ET
+BT
+/F1 12 Tf
+72 680 Td
+(" . str_replace('"', '\\"', substr($content, 0, 100)) . "...) Tj
 ET
 endstream
 endobj
@@ -422,7 +279,7 @@ trailer
 /Root 1 0 R
 >>
 startxref
-297
+400
 %%EOF";
     
     return $pdfContent;
