@@ -5,6 +5,8 @@
  */
 
 require_once 'config.php';
+require_once 'lib/SimpleDocx.php';
+require_once 'lib/SimplePdf.php';
 
 // Set CORS headers
 setCORSHeaders();
@@ -46,10 +48,10 @@ try {
     // Generate document based on format
     switch ($format) {
         case 'docx':
-            generateDOCX($content, $filename);
+            generateDOCXWithLibrary($content, $filename);
             break;
         case 'pdf':
-            generatePDF($content, $filename);
+            generatePDFWithLibrary($content, $filename);
             break;
         default:
             throw new Exception('Unsupported format. Use "docx" or "pdf".');
@@ -70,7 +72,89 @@ try {
 }
 
 /**
- * Generate DOCX document using a simple approach
+ * Generate DOCX document using internal library
+ */
+function generateDOCXWithLibrary($content, $filename) {
+    $docx = new SimpleDocx();
+    
+    // Parse content and add to document
+    $sections = explode("\n\n", $content);
+    $isFirstSection = true;
+    
+    foreach ($sections as $section) {
+        $section = trim($section);
+        if (empty($section)) continue;
+        
+        // Detect if it's a title (first section or all caps)
+        if ($isFirstSection || preg_match('/^[A-Z\s]+$/', $section)) {
+            if ($isFirstSection) {
+                $docx->addTitle($section);
+                $isFirstSection = false;
+            } else {
+                $docx->addHeading($section, 1);
+            }
+        }
+        // Detect if it's a heading (starts with number)
+        elseif (preg_match('/^\d+\./', $section)) {
+            $docx->addHeading($section, 2);
+        }
+        // Regular paragraph
+        else {
+            $docx->addParagraph($section);
+        }
+    }
+    
+    // Save and send to browser
+    $tempFile = sys_get_temp_dir() . '/' . $filename;
+    $docx->save($tempFile);
+    
+    sendFileToClient($tempFile, $filename, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    unlink($tempFile);
+}
+
+/**
+ * Generate PDF document using internal library
+ */
+function generatePDFWithLibrary($content, $filename) {
+    $pdf = new SimplePdf();
+    
+    // Parse content and add to document
+    $sections = explode("\n\n", $content);
+    $isFirstSection = true;
+    
+    foreach ($sections as $section) {
+        $section = trim($section);
+        if (empty($section)) continue;
+        
+        // Detect if it's a title (first section or all caps)
+        if ($isFirstSection || preg_match('/^[A-Z\s]+$/', $section)) {
+            if ($isFirstSection) {
+                $pdf->addTitle($section);
+                $isFirstSection = false;
+            } else {
+                $pdf->addHeading($section, 1);
+            }
+        }
+        // Detect if it's a heading (starts with number)
+        elseif (preg_match('/^\d+\./', $section)) {
+            $pdf->addHeading($section, 2);
+        }
+        // Regular paragraph
+        else {
+            $pdf->addParagraph($section);
+        }
+    }
+    
+    // Save and send to browser
+    $tempFile = sys_get_temp_dir() . '/' . $filename;
+    $pdf->save($tempFile);
+    
+    sendFileToClient($tempFile, $filename, 'application/pdf');
+    unlink($tempFile);
+}
+
+/**
+ * Generate DOCX document using a simple approach (fallback)
  * Note: For production, consider using PHPWord library
  */
 function generateDOCX($content, $filename) {

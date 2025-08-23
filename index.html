@@ -88,18 +88,79 @@
                         ></textarea>
                         <small class="input-help">Opsional: Masukkan referensi yang sudah ada atau biarkan kosong untuk pencarian otomatis</small>
                     </div>
+
+                    <div class="input-group">
+                        <label for="authors" class="input-label">
+                            <i class="fas fa-users"></i>
+                            Penulis (Opsional)
+                        </label>
+                        <input 
+                            type="text" 
+                            id="authors" 
+                            name="authors" 
+                            class="input-field" 
+                            placeholder="Nama Penulis 1, Nama Penulis 2, dst."
+                        >
+                        <small class="input-help">Masukkan nama penulis artikel</small>
+                    </div>
                 </section>
 
                 <section class="form-section">
                     <h2 class="section-title">
-                        <i class="fas fa-upload"></i>
-                        Template Upload
+                        <i class="fas fa-cogs"></i>
+                        Template & Formatting
                     </h2>
+                    
+                    <div class="input-group">
+                        <label for="template-selector" class="input-label">
+                            <i class="fas fa-palette"></i>
+                            Pilih Template Format
+                        </label>
+                        <select id="template-selector" name="template_format" class="input-field">
+                            <option value="indonesian_standard">Format Jurnal Indonesia</option>
+                            <option value="ieee">IEEE Format</option>
+                            <option value="apa">APA Format</option>
+                            <option value="elsevier">Elsevier Format</option>
+                            <option value="springer">Springer Format</option>
+                            <option value="acm">ACM Format</option>
+                            <option value="nature">Nature Format</option>
+                        </select>
+                        <small class="input-help">Pilih format template sesuai jurnal target</small>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <i class="fas fa-text-height"></i>
+                            Opsi Formatting Lanjutan
+                        </label>
+                        <div class="formatting-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="include-figures" name="include_figures" checked>
+                                <span class="checkmark"></span>
+                                Sertakan placeholder untuk gambar/grafik
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="include-tables" name="include_tables" checked>
+                                <span class="checkmark"></span>
+                                Sertakan placeholder untuk tabel
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="detailed-methodology" name="detailed_methodology" checked>
+                                <span class="checkmark"></span>
+                                Metodologi yang detail
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="statistical-analysis" name="statistical_analysis">
+                                <span class="checkmark"></span>
+                                Sertakan analisis statistik
+                            </label>
+                        </div>
+                    </div>
                     
                     <div class="input-group">
                         <label for="template" class="input-label">
                             <i class="fas fa-file-upload"></i>
-                            Upload Template Artikel
+                            Upload Template Artikel (Opsional)
                         </label>
                         <div class="file-upload-container">
                             <input 
@@ -115,7 +176,7 @@
                             </label>
                             <div class="file-info" id="file-info"></div>
                         </div>
-                        <small class="input-help">Opsional: Upload template untuk mengikuti format tertentu</small>
+                        <small class="input-help">Upload template khusus jika diperlukan</small>
                     </div>
                 </section>
 

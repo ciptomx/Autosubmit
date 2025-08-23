@@ -1,23 +1,86 @@
 # 🧠 AI-Powered Journal Article Generator
 
-Aplikasi web yang menggunakan kecerdasan buatan untuk membantu akademisi dan peneliti menghasilkan artikel jurnal ilmiah berkualitas tinggi secara otomatis.
+Aplikasi web yang menggunakan kecerdasan buatan untuk membantu akademisi dan peneliti menghasilkan artikel jurnal ilmiah berkualitas tinggi secara otomatis. **Dioptimalkan untuk shared hosting tanpa composer!**
 
 ## ✨ Fitur Utama
 
-- **🤖 AI-Generated Content**: Menggunakan Google Gemini AI untuk menghasilkan artikel jurnal yang terstruktur dan berkualitas
-- **📚 Pencarian Referensi Otomatis**: Integrasi dengan Semantic Scholar dan Google Scholar untuk mencari referensi yang relevan
-- **📄 Export Multi-Format**: Download hasil dalam format DOCX dan PDF
-- **🎨 UI/UX Modern**: Antarmuka yang responsif dan mudah digunakan
-- **🔒 Keamanan Terjamin**: Validasi input, rate limiting, dan sanitasi data
-- **📱 Responsive Design**: Tampilan optimal di desktop, tablet, dan mobile
+### 🤖 **AI-Powered Generation**
+- **Generasi Artikel Cerdas**: Menggunakan Google Gemini AI untuk menghasilkan artikel jurnal yang terstruktur dan berkualitas
+- **Template Beragam**: 7+ format template jurnal (IEEE, APA, Elsevier, Springer, ACM, Nature, Indonesia)
+- **Advanced Formatting**: Opsi formatting lanjutan dengan placeholder gambar, tabel, dan analisis statistik
+
+### 📚 **Pencarian Referensi Komprehensif**
+- **Multi-Database Integration**: 
+  - Semantic Scholar
+  - Crossref
+  - arXiv
+  - PubMed
+  - DOAJ (Directory of Open Access Journals)
+  - CORE
+  - OpenAlex
+- **Pencarian Referensi Otomatis**: Sistem pencarian yang cerdas dengan deduplication
+- **Citation Management**: Sistem manajemen sitasi dengan 6+ style (APA, IEEE, MLA, Chicago, Harvard, Vancouver)
+
+### 📄 **Export & Document Generation**
+- **Multi-Format Export**: Download dalam format DOCX dan PDF
+- **Custom Document Libraries**: Library internal untuk DOCX dan PDF generation (tanpa dependencies)
+- **Template-Based Generation**: Struktur dokumen sesuai format jurnal yang dipilih
+
+### 🤝 **Collaboration Features**
+- **Real-time Collaboration**: Berbagi dan kolaborasi artikel dengan tim
+- **Version Control**: Tracking perubahan dengan history lengkap
+- **Comment System**: Sistem komentar dan review
+- **Session Sharing**: Link sharing untuk akses kolaborasi
+
+### 🔍 **Plagiarism Detection**
+- **Multi-Algorithm Detection**: Jaccard, Cosine, Levenshtein, N-gram similarity
+- **Multiple Sources**: Internal database, web search, academic databases
+- **Smart Recommendations**: Saran perbaikan berdasarkan hasil deteksi
+- **Chunk-based Analysis**: Analisis per bagian untuk akurasi tinggi
+
+### 🎨 **UI/UX Modern**
+- **Responsive Design**: Tampilan optimal di semua device
+- **Professional Interface**: Desain yang sesuai untuk lingkungan akademis
+- **Advanced Controls**: Checkbox styling, progress indicators, formatting options
+- **Interactive Elements**: Real-time feedback dan loading animations
+
+### 🔒 **Keamanan & Performance**
+- **Shared Hosting Optimized**: Tidak memerlukan composer atau dependencies eksternal
+- **Input Validation**: Sanitasi dan validasi data lengkap
+- **Rate Limiting**: Perlindungan dari abuse
+- **Caching System**: Cache untuk performa optimal
 
 ## 🚀 Cara Kerja
 
-1. **Input Data**: Masukkan judul, abstrak, kata kunci, dan referensi
-2. **Template Upload** (Opsional): Upload template artikel untuk format khusus
-3. **Pencarian Referensi**: Sistem akan mencari referensi otomatis berdasarkan kata kunci
-4. **Generate Artikel**: AI akan menghasilkan artikel lengkap dengan struktur akademis
-5. **Download**: Unduh hasil dalam format DOCX atau PDF
+1. **Setup & Input**: 
+   - Pilih template format jurnal (IEEE, APA, dll)
+   - Masukkan judul, abstrak, kata kunci, penulis
+   - Atur opsi formatting lanjutan
+   
+2. **Reference Management**:
+   - Upload referensi manual atau biarkan sistem mencari otomatis
+   - Sistem akan mencari di 7+ database akademis
+   - Citation manager akan memformat sesuai style yang dipilih
+   
+3. **AI Processing**:
+   - Gemini AI menghasilkan artikel dengan prompt yang dioptimalkan
+   - Template system memastikan struktur sesuai format jurnal
+   - Advanced formatting options diterapkan
+   
+4. **Quality Assurance**:
+   - Plagiarism checker menganalisis keaslian konten
+   - Citation manager memverifikasi format referensi
+   - Sistem memberikan rekomendasi perbaikan
+   
+5. **Collaboration** (Opsional):
+   - Share session untuk kolaborasi tim
+   - Version control untuk tracking perubahan
+   - Comment system untuk review
+   
+6. **Export & Download**:
+   - Generate dokumen DOCX/PDF dengan library internal
+   - Format sesuai template yang dipilih
+   - Include citations yang terformat dengan benar
 
 ## 📋 Prasyarat
 
@@ -35,8 +98,8 @@ Aplikasi web yang menggunakan kecerdasan buatan untuk membantu akademisi dan pen
 - **Google Gemini API Key** - Dapatkan dari [Google AI Studio](https://makersuite.google.com/app/apikey)
 
 ### Optional (untuk fitur tambahan)
-- **Composer** - untuk library PHP tambahan
-- **wkhtmltopdf** - untuk PDF generation yang lebih baik
+- **CORE API Key** - untuk akses database CORE
+- **Custom Search API** - untuk Google search integration
 
 ## 🛠️ Instalasi
 
@@ -151,7 +214,22 @@ define('RATE_LIMIT_WINDOW', 3600);   // 1 hour window
 
 ## 📖 Cara Penggunaan
 
-### 1. Mengisi Form Artikel
+### 1. Setup Template & Format
+- **Pilih Template**: Pilih dari 7 format jurnal yang tersedia
+  - Format Jurnal Indonesia (default)
+  - IEEE Format
+  - APA Format
+  - Elsevier Format
+  - Springer Format
+  - ACM Format
+  - Nature Format
+- **Advanced Formatting**: Centang opsi yang diinginkan
+  - ✅ Sertakan placeholder gambar/grafik
+  - ✅ Sertakan placeholder tabel
+  - ✅ Metodologi detail
+  - ✅ Analisis statistik
+
+### 2. Mengisi Form Artikel
 
 #### Field Wajib:
 - **Judul Artikel**: Minimal 5 karakter
@@ -159,38 +237,74 @@ define('RATE_LIMIT_WINDOW', 3600);   // 1 hour window
 - **Kata Kunci**: Minimal 2 kata kunci dipisahkan koma
 
 #### Field Opsional:
+- **Penulis**: Masukkan nama penulis artikel
 - **Referensi**: Paste referensi yang sudah ada atau biarkan kosong untuk pencarian otomatis
-- **Template**: Upload file .doc/.docx/.pdf sebagai template format
+- **Template Khusus**: Upload file .doc/.docx/.pdf sebagai template format tambahan
 
-### 2. Pencarian Referensi Otomatis
+### 3. Pencarian Referensi Multi-Database
 - Klik tombol "Cari Referensi Otomatis"
-- Sistem akan mencari di Semantic Scholar dan Google Scholar
-- Referensi yang ditemukan akan ditambahkan ke field referensi
+- Sistem akan mencari di 7+ database akademis:
+  - Semantic Scholar
+  - Crossref
+  - arXiv
+  - PubMed
+  - DOAJ
+  - CORE
+  - OpenAlex
+- Citation manager akan memformat sesuai style yang dipilih
 
-### 3. Generate Artikel
+### 4. Generate Artikel dengan AI
 - Klik "Generate Artikel"
-- Tunggu proses (1-3 menit)
-- Artikel akan ditampilkan dengan preview
-- Download dalam format DOCX atau PDF
+- Tunggu proses (30-90 detik tergantung kompleksitas)
+- Template system akan mengoptimalkan prompt untuk format yang dipilih
+- Advanced formatting options akan diterapkan
 
-### 4. Tips Penggunaan
-- Gunakan kata kunci yang spesifik untuk hasil yang lebih baik
-- Abstrak yang detail akan menghasilkan artikel yang lebih relevan
-- Upload template jika ingin mengikuti format jurnal tertentu
+### 5. Quality Assurance (Otomatis)
+- **Plagiarism Check**: Analisis keaslian dengan multiple algorithms
+- **Citation Verification**: Verifikasi format sitasi
+- **Template Compliance**: Memastikan sesuai format jurnal
+
+### 6. Collaboration Features (Opsional)
+- **Share Session**: Dapatkan link untuk kolaborasi tim
+- **Version Control**: Track semua perubahan
+- **Comments**: Tambah komentar dan review
+- **Real-time Updates**: Sinkronisasi perubahan antar pengguna
+
+### 7. Download & Export
+- Pilih format download (DOCX/PDF)
+- File akan diformat sesuai template yang dipilih
+- Include bibliography yang terformat dengan benar
+- Export menggunakan library internal (tanpa dependencies)
+
+### 8. Tips Penggunaan Lanjutan
+- **Template Selection**: Pilih template sesuai target jurnal
+- **Citation Style**: Pastikan style sitasi sesuai dengan template
+- **Formatting Options**: Gunakan advanced options untuk artikel yang lebih komprehensif
+- **Collaboration**: Manfaatkan fitur kolaborasi untuk review tim
+- **Plagiarism Check**: Selalu review hasil plagiarism check sebelum submit
 
 ## 🏗️ Struktur File
 
 ```
 ai-article-generator/
-├── index.html              # Halaman utama
-├── style.css              # Styling CSS
-├── script.js              # JavaScript frontend
-├── config.php             # Konfigurasi dan API keys
-├── generate_article.php   # Backend untuk generate artikel
-├── search_references.php  # Backend untuk pencarian referensi
-├── download_document.php  # Backend untuk download dokumen
-├── README.md              # Dokumentasi ini
-└── .htaccess             # Konfigurasi Apache (opsional)
+├── index.html                          # Halaman utama
+├── style.css                          # Styling CSS dengan advanced controls
+├── script.js                          # JavaScript frontend dengan fitur lengkap
+├── config.php                         # Konfigurasi dan API keys
+├── generate_article.php               # Backend untuk generate artikel
+├── search_references.php              # Backend untuk pencarian referensi multi-database
+├── download_document.php              # Backend untuk download dokumen
+├── templates/
+│   └── ArticleTemplates.php           # Template system untuk berbagai format jurnal
+├── lib/
+│   ├── SimpleDocx.php                 # Library DOCX generation (tanpa dependencies)
+│   ├── SimplePdf.php                  # Library PDF generation (tanpa dependencies)
+│   ├── CitationManager.php            # Citation management system
+│   ├── AcademicDatabases.php          # Multi-database academic search
+│   ├── CollaborationManager.php       # Collaboration features
+│   └── PlagiarismChecker.php          # Plagiarism detection system
+├── README.md                          # Dokumentasi lengkap
+└── .htaccess                         # Konfigurasi Apache
 ```
 
 ## 🔍 API Endpoints
@@ -323,6 +437,89 @@ define('DEBUG_MODE', true);
 - Success/error rate
 - Response time
 - API usage
+
+## 🚀 Fitur Advanced
+
+### 🎨 Template System
+- **7+ Format Jurnal**: IEEE, APA, Elsevier, Springer, ACM, Nature, Indonesia
+- **Customizable Structure**: Sesuaikan struktur artikel per template
+- **Auto-formatting**: Format otomatis sesuai standar jurnal
+- **Template Validation**: Validasi kesesuaian dengan format
+
+### 📚 Multi-Database Integration
+- **Semantic Scholar**: Database akademis terbesar
+- **Crossref**: Metadata publikasi global
+- **arXiv**: Preprint repository
+- **PubMed**: Database biomedis
+- **DOAJ**: Directory of Open Access Journals
+- **CORE**: Agregator research papers
+- **OpenAlex**: Open catalog of scholarly works
+
+### 🔍 Citation Management
+- **6 Citation Styles**: APA, IEEE, MLA, Chicago, Harvard, Vancouver
+- **Auto-formatting**: Format sitasi otomatis
+- **Import/Export**: BibTeX, RIS, JSON support
+- **Validation**: Validasi format DOI dan URL
+- **Statistics**: Analisis statistik referensi
+
+### 🤝 Collaboration Features
+- **Session Sharing**: Link sharing untuk kolaborasi
+- **Version Control**: Track perubahan dengan history
+- **Comment System**: Review dan feedback
+- **Real-time Sync**: Sinkronisasi real-time
+- **Role Management**: Editor, Reviewer, Viewer roles
+
+### 🔍 Plagiarism Detection
+- **Multi-Algorithm**: Jaccard, Cosine, Levenshtein, N-gram
+- **Multiple Sources**: Internal DB, web search, academic DB
+- **Smart Analysis**: Chunk-based analysis
+- **Recommendations**: Saran perbaikan otomatis
+- **Detailed Reports**: Report lengkap dengan similarity score
+
+### 📄 Document Generation
+- **No Dependencies**: Library internal tanpa composer
+- **DOCX Support**: Full Microsoft Word compatibility
+- **PDF Support**: Professional PDF generation
+- **Template-based**: Sesuai format jurnal yang dipilih
+- **Citation Integration**: Bibliography terintegrasi
+
+## 🔧 Advanced Configuration
+
+### API Keys Setup
+```php
+// config.php
+define('GEMINI_API_KEY', 'your_gemini_api_key');
+define('CORE_API_KEY', 'your_core_api_key'); // Optional
+define('CUSTOM_SEARCH_API_KEY', 'your_google_api_key'); // Optional
+```
+
+### Plagiarism Checker Settings
+```php
+$plagiarismChecker = new PlagiarismChecker();
+$plagiarismChecker->setThreshold(0.8); // Similarity threshold
+$plagiarismChecker->setChunkSize(100); // Words per chunk
+```
+
+### Citation Manager Configuration
+```php
+$citationManager = new CitationManager();
+$citationManager->setStyle('ieee'); // apa, ieee, mla, chicago, harvard, vancouver
+```
+
+## 📊 Performance & Statistics
+
+### System Performance
+- **Response Time**: < 90 seconds untuk artikel kompleks
+- **Memory Usage**: Optimized untuk shared hosting
+- **File Size**: Library internal < 500KB total
+- **Concurrent Users**: Support multiple users
+
+### Feature Statistics
+- **Templates**: 7 format jurnal utama
+- **Databases**: 7+ academic databases
+- **Citation Styles**: 6 international standards
+- **File Formats**: DOCX, PDF support
+- **Languages**: Indonesia, English support
 
 ## 🤝 Kontribusi
 

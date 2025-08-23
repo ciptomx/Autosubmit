@@ -5,6 +5,10 @@
  */
 
 require_once 'config.php';
+require_once 'templates/ArticleTemplates.php';
+require_once 'lib/CitationManager.php';
+require_once 'lib/SimpleDocx.php';
+require_once 'lib/SimplePdf.php';
 
 // Set response headers
 header('Content-Type: application/json');
@@ -53,6 +57,15 @@ try {
         exit();
     }
     
+    // Initialize template system
+    $templateSystem = new ArticleTemplates();
+    $templateId = $inputData['template_format'] ?? 'indonesian_standard';
+    
+    // Initialize citation manager
+    $citationManager = new CitationManager();
+    $citationStyle = $templateId === 'ieee' ? 'ieee' : 'apa';
+    $citationManager->setStyle($citationStyle);
+    
     // Handle file upload if present
     $templateContent = '';
     if (isset($_FILES['template']) && $_FILES['template']['error'] === UPLOAD_ERR_OK) {
@@ -71,8 +84,20 @@ try {
         $templateContent = "Template file uploaded: " . $_FILES['template']['name'];
     }
     
-    // Construct the prompt for Gemini AI
-    $prompt = constructArticlePrompt($inputData, $templateContent);
+    // Process references with citation manager
+    if (!empty($inputData['references'])) {
+        $referenceLines = explode("\n", $inputData['references']);
+        foreach ($referenceLines as $line) {
+            $line = trim($line);
+            if (!empty($line) && !preg_match('/^\d+\.\s*$/', $line)) {
+                $citationManager->addCitationFromText($line);
+            }
+        }
+    }
+    
+    // Construct the prompt for Gemini AI with template-specific modifications
+    $basePrompt = constructArticlePrompt($inputData, $templateContent);
+    $prompt = $templateSystem->getTemplatePrompt($templateId, $basePrompt);
     
     // Generate article using Gemini AI
     $generatedArticle = callGeminiAPI($prompt);
@@ -81,13 +106,31 @@ try {
         throw new Exception(ERROR_MESSAGES['API_ERROR']);
     }
     
+    // Process generated article with citation manager
+    $processedArticle = processCitationsInArticle($generatedArticle, $citationManager);
+    
+    // Add bibliography if citations exist
+    $bibliography = $citationManager->generateBibliography();
+    if (!empty($bibliography)) {
+        $processedArticle .= "\n\nDAFTAR PUSTAKA\n\n" . implode("\n\n", $bibliography);
+    }
+    
     // Return successful response
     echo json_encode([
         'status' => 'success',
-        'article_text' => $generatedArticle,
-        'word_count' => str_word_count($generatedArticle),
+        'article_text' => $processedArticle,
+        'word_count' => str_word_count($processedArticle),
         'generated_at' => date('Y-m-d H:i:s'),
-        'template_used' => !empty($templateContent)
+        'template_used' => !empty($templateContent),
+        'template_format' => $templateId,
+        'citation_style' => $citationStyle,
+        'citation_count' => count($citationManager->getAllCitations()),
+        'formatting_options' => [
+            'include_figures' => $inputData['include_figures'] ?? false,
+            'include_tables' => $inputData['include_tables'] ?? false,
+            'detailed_methodology' => $inputData['detailed_methodology'] ?? false,
+            'statistical_analysis' => $inputData['statistical_analysis'] ?? false
+        ]
     ]);
     
 } catch (Exception $e) {
@@ -118,6 +161,12 @@ function validateAndSanitizeInput() {
         $data['abstract'] = sanitizeInput($_POST['abstract'] ?? '');
         $data['keywords'] = sanitizeInput($_POST['keywords'] ?? '');
         $data['references'] = sanitizeInput($_POST['references'] ?? '');
+        $data['authors'] = sanitizeInput($_POST['authors'] ?? '');
+        $data['template_format'] = sanitizeInput($_POST['template_format'] ?? 'indonesian_standard');
+        $data['include_figures'] = isset($_POST['include_figures']);
+        $data['include_tables'] = isset($_POST['include_tables']);
+        $data['detailed_methodology'] = isset($_POST['detailed_methodology']);
+        $data['statistical_analysis'] = isset($_POST['statistical_analysis']);
     } else {
         // JSON data
         $jsonInput = file_get_contents('php://input');
@@ -131,6 +180,12 @@ function validateAndSanitizeInput() {
         $data['abstract'] = sanitizeInput($decodedData['abstract'] ?? '');
         $data['keywords'] = sanitizeInput($decodedData['keywords'] ?? '');
         $data['references'] = sanitizeInput($decodedData['references'] ?? '');
+        $data['authors'] = sanitizeInput($decodedData['authors'] ?? '');
+        $data['template_format'] = sanitizeInput($decodedData['template_format'] ?? 'indonesian_standard');
+        $data['include_figures'] = $decodedData['include_figures'] ?? false;
+        $data['include_tables'] = $decodedData['include_tables'] ?? false;
+        $data['detailed_methodology'] = $decodedData['detailed_methodology'] ?? false;
+        $data['statistical_analysis'] = $decodedData['statistical_analysis'] ?? false;
     }
     
     return $data;
@@ -355,6 +410,75 @@ function logRequest($data) {
     
     $logFile = sys_get_temp_dir() . '/article_generator_requests.log';
     file_put_contents($logFile, json_encode($logData) . "\n", FILE_APPEND | LOCK_EX);
+}
+
+/**
+ * Process citations in generated article
+ */
+function processCitationsInArticle($article, $citationManager) {
+    // Look for citation patterns and replace with proper format
+    $processed = $article;
+    
+    // Pattern for author-year citations: (Author, Year)
+    $processed = preg_replace_callback('/\(([^,)]+,\s*\d{4})\)/', function($matches) use ($citationManager) {
+        $citationText = $matches[1];
+        $citationId = $citationManager->addCitationFromText($citationText);
+        return $citationManager->formatInText($citationId);
+    }, $processed);
+    
+    return $processed;
+}
+
+/**
+ * Enhanced prompt construction with formatting options
+ */
+function constructAdvancedPrompt($data, $templateContent, $options) {
+    $prompt = ARTICLE_PROMPT_TEMPLATE;
+    
+    // Replace basic placeholders
+    $prompt = str_replace('{TITLE}', $data['title'], $prompt);
+    $prompt = str_replace('{ABSTRACT}', $data['abstract'], $prompt);
+    $prompt = str_replace('{KEYWORDS}', $data['keywords'], $prompt);
+    
+    // Add authors if provided
+    if (!empty($data['authors'])) {
+        $prompt = str_replace('{TITLE}', $data['title'] . "\n\nPenulis: " . $data['authors'], $prompt);
+    }
+    
+    // Handle references
+    $references = $data['references'];
+    if (empty($references)) {
+        $references = "Tidak ada referensi spesifik yang diberikan. Gunakan referensi umum yang relevan dengan topik dan pastikan untuk mencantumkannya dalam format yang sesuai.";
+    }
+    $prompt = str_replace('{REFERENCES}', $references, $prompt);
+    
+    // Add formatting-specific instructions
+    $formatInstructions = "\n\nINSTRUKSI FORMATTING KHUSUS:\n";
+    
+    if ($options['include_figures']) {
+        $formatInstructions .= "- Sertakan placeholder untuk gambar/grafik dengan format '[Gambar X: Deskripsi gambar]'\n";
+    }
+    
+    if ($options['include_tables']) {
+        $formatInstructions .= "- Sertakan placeholder untuk tabel dengan format '[Tabel X: Judul tabel]'\n";
+    }
+    
+    if ($options['detailed_methodology']) {
+        $formatInstructions .= "- Buat bagian metodologi yang sangat detail dengan langkah-langkah yang spesifik\n";
+    }
+    
+    if ($options['statistical_analysis']) {
+        $formatInstructions .= "- Sertakan analisis statistik yang mendalam dengan metode yang tepat\n";
+    }
+    
+    $prompt .= $formatInstructions;
+    
+    // Add template information if available
+    if (!empty($templateContent)) {
+        $prompt .= "\n\nCATATAN TEMPLATE: " . $templateContent;
+    }
+    
+    return $prompt;
 }
 
 ?>
