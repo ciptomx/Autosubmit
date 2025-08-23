@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-Powered Journal Article Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>AI-Powered Journal Article Generator</h1>
+      <p class="subtitle">Buat draf artikel jurnal ilmiah dengan bantuan AI</p>
+    </div>
+  </header>
+  <main class="container">
+    <section class="card">
+      <form id="articleForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="title">Judul Artikel</label>
+            <input type="text" id="title" name="judul" placeholder="Masukkan judul artikel" required>
+            <div class="error" data-error-for="title"></div>
+          </div>
+          <div class="form-group">
+            <label for="abstract">Abstrak</label>
+            <textarea id="abstract" name="abstrak" rows="6" placeholder="Tempel atau tulis abstrak di sini" required></textarea>
+            <div class="error" data-error-for="abstract"></div>
+          </div>
+          <div class="form-group">
+            <label for="keywords">Kata Kunci</label>
+            <input type="text" id="keywords" name="kata_kunci" placeholder="Pisahkan dengan koma" required>
+            <div class="error" data-error-for="keywords"></div>
+          </div>
+          <div class="form-group">
+            <label for="references">Daftar Referensi</label>
+            <textarea id="references" name="referensi" rows="6" placeholder="Tempelkan daftar referensi (satu per baris)" required></textarea>
+            <div class="error" data-error-for="references"></div>
+          </div>
+          <div class="form-group">
+            <label for="template">Upload Template Artikel</label>
+            <input type="file" id="template" name="template" accept=".doc,.docx,.pdf">
+            <small class="hint">Opsional. Format: .doc, .docx, .pdf</small>
+            <div class="error" data-error-for="template"></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="generateBtn" type="submit" class="btn btn-primary">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Generate Artikel</span>
+          </button>
+        </div>
+      </form>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <div id="output" class="output"></div>
+      <div class="download-actions">
+        <button id="downloadBtn" class="btn btn-secondary" hidden>Download DOCX</button>
+      </div>
+      <form id="downloadForm" action="backend/download_document.php" method="POST" target="_blank" hidden>
+        <input type="hidden" name="article_text" id="downloadArticleText">
+        <input type="hidden" name="format" value="docx">
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <small>&copy; 2025. Dibangun untuk lingkungan akademis.</small>
+    </div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
