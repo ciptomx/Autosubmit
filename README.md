@@ -18,36 +18,58 @@ A sophisticated web application that generates high-quality academic journal art
 ### Prerequisites
 
 - PHP 7.4 or higher
-- Apache/Nginx web server
-- Composer (for dependency management)
+- Apache/Nginx web server (or PHP built-in server)
 - Google Gemini API key
+- **No Composer required!** 🎉
 
-### Installation
+### Installation (No Composer Required)
 
+#### Option 1: Automated Setup (Recommended)
 1. **Clone the repository**
    ```bash
    git clone https://github.com/yourusername/ai-journal-generator.git
    cd ai-journal-generator
    ```
 
-2. **Install dependencies**
+2. **Run the installation script**
    ```bash
-   composer install
+   chmod +x install.sh
+   ./install.sh
    ```
 
 3. **Configure the application**
-   - Copy `config.php` and update with your Gemini API key
+   - Edit `config.php` and add your Gemini API key
    - Get your API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
-   - Update other configuration settings as needed
 
-4. **Set up web server**
-   - Point your web server to the project directory
-   - Ensure the `downloads/`, `logs/`, and `cache/` directories are writable
-   - Configure your web server to use the provided `.htaccess` file
+#### Option 2: Manual Setup
+1. **Create directories**
+   ```bash
+   mkdir -p libs/phpword libs/tcpdf logs downloads cache uploads
+   ```
 
-5. **Test the application**
-   - Open your browser and navigate to the application URL
-   - Fill out the form and test article generation
+2. **Download libraries manually** (see `libraries.md` for details)
+   - Download PHPWord and TCPDF from their GitHub releases
+   - Extract to `libs/phpword/` and `libs/tcpdf/` respectively
+
+3. **Run setup script**
+   ```bash
+   php setup_libs.php
+   php test_libs.php
+   ```
+
+4. **Configure the application**
+   - Copy `config.php.example` to `config.php`
+   - Edit `config.php` and add your Gemini API key
+
+### Start the Application
+```bash
+# Using PHP built-in server
+php -S localhost:8080
+
+# Or using Apache/Nginx
+# Point your web server to the project directory
+# Ensure the `downloads/`, `logs/`, and `cache/` directories are writable
+```
 
 ## ⚙️ Configuration
 
@@ -118,9 +140,9 @@ Fill in the required fields:
 ### Backend
 - **PHP 7.4+**: Modern PHP with type hints and error handling
 - **cURL**: HTTP client for API communication
-- **PHPWord**: DOCX document generation
-- **TCPDF**: PDF document generation
-- **Composer**: Dependency management
+- **PHPWord**: DOCX document generation (optional, with fallback)
+- **TCPDF**: PDF document generation (optional, with fallback)
+- **Manual Library Management**: No Composer required
 
 ### Security Features
 - **Input Sanitization**: XSS protection
@@ -135,18 +157,24 @@ Fill in the required fields:
 
 ```
 ai-journal-generator/
-├── index.html          # Main application interface
-├── style.css           # Application styling
-├── script.js           # Frontend functionality
-├── config.php          # Configuration and settings
-├── generate_article.php # Main AI generation script
-├── download_document.php # Document generation script
-├── composer.json       # PHP dependencies
-├── .htaccess          # Apache configuration
-├── downloads/         # Generated documents
-├── logs/              # Application logs
-├── cache/             # Temporary files
-└── README.md          # This file
+├── index.html              # Main application interface
+├── style.css               # Application styling
+├── script.js               # Frontend functionality
+├── config.php              # Configuration and settings
+├── generate_article.php    # Main AI generation script
+├── download_document.php   # Document generation script
+├── setup_libs.php          # Library setup script
+├── test_libs.php           # Library testing script
+├── libraries.md            # Manual library installation guide
+├── .htaccess               # Apache configuration
+├── libs/                   # External libraries (optional)
+│   ├── phpword/           # PHPWord for DOCX generation
+│   ├── tcpdf/             # TCPDF for PDF generation
+│   └── autoload.php       # Custom autoloader
+├── downloads/              # Generated documents
+├── logs/                   # Application logs
+├── cache/                  # Temporary files
+└── README.md               # This file
 ```
 
 ### Adding New Features

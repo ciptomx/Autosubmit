@@ -2,9 +2,26 @@
 
 This guide demonstrates how to use the AI-Powered Journal Article Generator application with real examples.
 
-## 🚀 Quick Demo
+## 🚀 Quick Setup Demo
 
-### 1. Basic Article Generation
+### 1. Environment Setup (No Composer Required)
+```bash
+# Clone repository
+git clone https://github.com/yourusername/ai-journal-generator.git
+cd ai-journal-generator
+
+# Run automated installation
+chmod +x install.sh
+./install.sh
+
+# Configure application
+# Edit config.php with your Gemini API key
+
+# Start server
+php -S localhost:8080
+```
+
+### 2. Basic Article Generation
 
 #### Step 1: Fill in the Form
 

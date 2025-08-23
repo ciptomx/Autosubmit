@@ -27,17 +27,14 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
         pdo_mysql \
         mysqli
 
-# Install Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
 # Set working directory
 WORKDIR /var/www/html
 
-# Copy composer files
-COPY composer.json composer.lock ./
+# Create libs directory for manual library installation
+RUN mkdir -p libs/phpword libs/tcpdf
 
-# Install PHP dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction
+# Copy library setup files
+COPY setup_libs.php test_libs.php libraries.md ./
 
 # Stage 2: Production stage
 FROM php:8.2-apache AS production
@@ -76,7 +73,7 @@ RUN useradd -m -u 1000 appuser && \
 WORKDIR /var/www/html
 
 # Copy application files from builder
-COPY --from=builder /var/www/html/vendor ./vendor
+COPY --from=builder /var/www/html/libs ./libs
 
 # Copy application source code
 COPY . .

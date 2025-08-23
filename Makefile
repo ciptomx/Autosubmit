@@ -8,7 +8,7 @@ help:
 	@echo "AI-Powered Journal Article Generator - Available Commands:"
 	@echo ""
 	@echo "Development:"
-	@echo "  install     - Install PHP dependencies with Composer"
+	@echo "  install     - Install dependencies (No Composer required)"
 	@echo "  setup       - Set up the application (create dirs, set permissions)"
 	@echo "  test        - Run PHP syntax checks and basic tests"
 	@echo "  clean       - Clean up temporary files and caches"
@@ -32,16 +32,16 @@ help:
 	@echo "  config      - Show current configuration"
 	@echo "  env-setup   - Set up environment variables"
 
-# Install dependencies
+# Install dependencies (No Composer required)
 install:
-	@echo "Installing PHP dependencies..."
-	@if command -v composer >/dev/null 2>&1; then \
-		composer install --no-dev --optimize-autoloader; \
-	else \
-		echo "Composer not found. Please install Composer first."; \
-		echo "Visit: https://getcomposer.org/download/"; \
-		exit 1; \
-	fi
+	@echo "Installing dependencies (No Composer required)..."
+	@echo "Creating directories..."
+	@mkdir -p libs/phpword libs/tcpdf logs downloads cache uploads
+	@echo "Setting permissions..."
+	@chmod 755 logs downloads cache uploads libs
+	@echo "Running library setup..."
+	@php setup_libs.php
+	@echo "Installation completed! Edit config.php with your API key."
 
 # Setup application
 setup:
@@ -78,9 +78,12 @@ clean:
 # Build production assets
 build:
 	@echo "Building production assets..."
-	@if command -v composer >/dev/null 2>&1; then \
-		composer install --no-dev --optimize-autoloader; \
-	fi
+	@echo "Creating directories..."
+	@mkdir -p libs/phpword libs/tcpdf logs downloads cache uploads
+	@echo "Setting permissions..."
+	@chmod 755 logs downloads cache uploads libs
+	@echo "Running library setup..."
+	@php setup_libs.php
 	@echo "Production build completed!"
 
 # Deploy to production

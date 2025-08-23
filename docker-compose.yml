@@ -16,6 +16,7 @@ services:
       - ./cache:/var/www/html/cache
       - ./uploads:/var/www/html/uploads
       - ./config.php:/var/www/html/config.php
+      - ./libs:/var/www/html/libs
     environment:
       - PHP_MEMORY_LIMIT=512M
       - PHP_MAX_EXECUTION_TIME=300

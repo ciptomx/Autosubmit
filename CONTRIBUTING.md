@@ -41,10 +41,10 @@ This project is committed to providing a welcoming and inclusive environment for
 Before contributing, ensure you have:
 
 - PHP 7.4 or higher
-- Composer
 - Git
 - A web server (Apache/Nginx) or Docker
 - Google Gemini API key (for testing)
+- **No Composer required!** 🎉
 
 ### Fork and Clone
 
@@ -61,11 +61,13 @@ Before contributing, ensure you have:
 
 ## Development Setup
 
-### Quick Setup
+### Quick Setup (No Composer Required)
 
 1. **Install dependencies:**
    ```bash
    make install
+   # or run manually:
+   # chmod +x install.sh && ./install.sh
    ```
 
 2. **Set up the application:**
@@ -74,11 +76,17 @@ Before contributing, ensure you have:
    ```
 
 3. **Configure the application:**
-   - Copy `config.php.example` to `config.php`
-   - Update your Gemini API key
+   - Edit `config.php` with your Gemini API key
    - Adjust other settings as needed
 
-4. **Start development server:**
+4. **Download libraries manually** (optional, for full functionality):
+   ```bash
+   # See libraries.md for detailed instructions
+   php setup_libs.php
+   php test_libs.php
+   ```
+
+5. **Start development server:**
    ```bash
    make dev-server
    ```

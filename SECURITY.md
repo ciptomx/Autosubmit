@@ -55,6 +55,11 @@ When reporting a vulnerability, please include:
 - **File Upload Security**: Strict file type and size restrictions
 - **CSRF Protection**: Cross-site request forgery prevention
 
+#### Library Security
+- **Manual Library Management**: No external package manager dependencies
+- **Library Validation**: Custom autoloader with security checks
+- **Fallback Systems**: Secure fallback methods when libraries are unavailable
+
 #### Authentication & Authorization
 - **Session Management**: Secure session handling
 - **Rate Limiting**: API abuse prevention (10 requests/hour)

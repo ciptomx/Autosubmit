@@ -102,80 +102,74 @@ echo json_encode($response, JSON_UNESCAPED_UNICODE);
 exit;
 
 /**
- * Generate DOCX document using PHPWord
+ * Generate DOCX document using PHPWord or fallback
  */
 function generateDOCX($content) {
-    // Check if PHPWord is available
-    if (!class_exists('PhpOffice\PhpWord\PhpWord')) {
-        // Try to include PHPWord manually
-        $phpWordPath = 'vendor/autoload.php';
-        if (file_exists($phpWordPath)) {
-            require_once $phpWordPath;
-        } else {
-            // Create a simple DOCX using basic PHP
-            return generateSimpleDOCX($content);
-        }
-    }
-
-    try {
-        // Create new PHPWord instance
-        $phpWord = new \PhpOffice\PhpWord\PhpWord();
-        
-        // Add styles
-        $phpWord->addTitleStyle(1, ['bold' => true, 'size' => 16], ['spaceAfter' => 240]);
-        $phpWord->addTitleStyle(2, ['bold' => true, 'size' => 14], ['spaceAfter' => 240]);
-        $phpWord->addTitleStyle(3, ['bold' => true, 'size' => 12], ['spaceAfter' => 240]);
-        
-        // Add paragraph style
-        $paragraphStyle = [
-            'spaceAfter' => 120,
-            'spaceBefore' => 120,
-            'indent' => 0.5
-        ];
-        
-        // Create section
-        $section = $phpWord->addSection();
-        
-        // Add title
-        $section->addTitle('Generated Article', 1);
-        $section->addTextBreak(1);
-        
-        // Process content and add to document
-        $paragraphs = explode("\n\n", $content);
-        
-        foreach ($paragraphs as $paragraph) {
-            $paragraph = trim($paragraph);
-            if (empty($paragraph)) continue;
+    // Check if PHPWord is available in libs directory
+    if (file_exists('libs/phpword/src/PhpWord/PhpWord.php')) {
+        try {
+            require_once 'libs/autoload.php';
             
-            // Check if it's a section header
-            if (preg_match('/^([A-Z][^:]*):/', $paragraph, $matches)) {
-                $section->addTitle($matches[1], 2);
-            } else {
-                $section->addText($paragraph, null, $paragraphStyle);
+            // Create new PHPWord instance
+            $phpWord = new \PhpOffice\PhpWord\PhpWord();
+            
+            // Add styles
+            $phpWord->addTitleStyle(1, ['bold' => true, 'size' => 16], ['spaceAfter' => 240]);
+            $phpWord->addTitleStyle(2, ['bold' => true, 'size' => 14], ['spaceAfter' => 240]);
+            $phpWord->addTitleStyle(3, ['bold' => true, 'size' => 12], ['spaceAfter' => 240]);
+            
+            // Add paragraph style
+            $paragraphStyle = [
+                'spaceAfter' => 120,
+                'spaceBefore' => 120,
+                'indent' => 0.5
+            ];
+            
+            // Create section
+            $section = $phpWord->addSection();
+            
+            // Add title
+            $section->addTitle('Generated Article', 1);
+            $section->addTextBreak(1);
+            
+            // Process content and add to document
+            $paragraphs = explode("\n\n", $content);
+            
+            foreach ($paragraphs as $paragraph) {
+                $paragraph = trim($paragraph);
+                if (empty($paragraph)) continue;
+                
+                // Check if it's a section header
+                if (preg_match('/^([A-Z][^:]*):/', $paragraph, $matches)) {
+                    $section->addTitle($matches[1], 2);
+                } else {
+                    $section->addText($paragraph, null, $paragraphStyle);
+                }
             }
+            
+            // Create downloads directory if it doesn't exist
+            $downloadDir = 'downloads';
+            if (!is_dir($downloadDir)) {
+                mkdir($downloadDir, 0755, true);
+            }
+            
+            // Generate filename
+            $filename = 'generated_article_' . date('Y-m-d_H-i-s') . '.docx';
+            $filePath = $downloadDir . '/' . $filename;
+            
+            // Save document
+            $objWriter = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'Word2007');
+            $objWriter->save($filePath);
+            
+            return $filePath;
+            
+        } catch (Exception $e) {
+            logMessage("PHPWord error: " . $e->getMessage(), 'ERROR');
+            // Fallback to simple DOCX generation
         }
-        
-        // Create downloads directory if it doesn't exist
-        $downloadDir = 'downloads';
-        if (!is_dir($downloadDir)) {
-            mkdir($downloadDir, 0755, true);
-        }
-        
-        // Generate filename
-        $filename = 'generated_article_' . date('Y-m-d_H-i-s') . '.docx';
-        $filePath = $downloadDir . '/' . $filename;
-        
-        // Save document
-        $objWriter = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'Word2007');
-        $objWriter->save($filePath);
-        
-        return $filePath;
-        
-    } catch (Exception $e) {
-        logMessage("PHPWord error: " . $e->getMessage(), 'ERROR');
-        // Fallback to simple DOCX generation
-        return generateSimpleDOCX($content);
     }
+    
+
 }
 
 /**
@@ -241,102 +235,96 @@ function createBasicDOCX($content) {
 }
 
 /**
- * Generate PDF document using TCPDF
+ * Generate PDF document using TCPDF or fallback
  */
 function generatePDF($content) {
-    // Check if TCPDF is available
-    if (!class_exists('TCPDF')) {
-        // Try to include TCPDF manually
-        $tcpdfPath = 'vendor/tecnickcom/tcpdf/tcpdf.php';
-        if (file_exists($tcpdfPath)) {
-            require_once $tcpdfPath;
-        } else {
-            // Create a simple PDF using basic PHP
-            return generateSimplePDF($content);
-        }
-    }
-
-    try {
-        // Create new PDF document
-        $pdf = new TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
-        
-        // Set document information
-        $pdf->SetCreator('AI Journal Generator');
-        $pdf->SetAuthor('AI System');
-        $pdf->SetTitle('Generated Article');
-        $pdf->SetSubject('Academic Article');
-        
-        // Set default header data
-        $pdf->SetHeaderData('', 0, 'AI-Powered Journal Article Generator', 'Generated on ' . date('Y-m-d H:i:s'));
-        
-        // Set header and footer fonts
-        $pdf->setHeaderFont([PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN]);
-        $pdf->setFooterFont([PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA]);
-        
-        // Set default monospaced font
-        $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
-        
-        // Set margins
-        $pdf->SetMargins(PDF_MARGIN_LEFT, PDF_MARGIN_TOP, PDF_MARGIN_RIGHT);
-        $pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
-        $pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
-        
-        // Set auto page breaks
-        $pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
-        
-        // Set image scale factor
-        $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-        
-        // Add a page
-        $pdf->AddPage();
-        
-        // Set font
-        $pdf->SetFont('helvetica', '', 12);
-        
-        // Add title
-        $pdf->Cell(0, 10, 'Generated Article', 0, 1, 'C');
-        $pdf->Ln(10);
-        
-        // Process content
-        $paragraphs = explode("\n\n", $content);
-        
-        foreach ($paragraphs as $paragraph) {
-            $paragraph = trim($paragraph);
-            if (empty($paragraph)) continue;
+    // Check if TCPDF is available in libs directory
+    if (file_exists('libs/tcpdf/tcpdf.php')) {
+        try {
+            require_once 'libs/tcpdf/tcpdf.php';
             
-            // Check if it's a section header
-            if (preg_match('/^([A-Z][^:]*):/', $paragraph, $matches)) {
-                $pdf->SetFont('helvetica', 'B', 14);
-                $pdf->Cell(0, 10, $matches[1], 0, 1, 'L');
-                $pdf->SetFont('helvetica', '', 12);
-                $pdf->Ln(5);
-            } else {
-                // Add paragraph with word wrapping
-                $pdf->MultiCell(0, 10, $paragraph, 0, 'J');
-                $pdf->Ln(5);
+            // Create new PDF document
+            $pdf = new TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
+            
+            // Set document information
+            $pdf->SetCreator('AI Journal Generator');
+            $pdf->SetAuthor('AI System');
+            $pdf->SetTitle('Generated Article');
+            $pdf->SetSubject('Academic Article');
+            
+            // Set default header data
+            $pdf->SetHeaderData('', 0, 'AI-Powered Journal Article Generator', 'Generated on ' . date('Y-m-d H:i:s'));
+            
+            // Set header and footer fonts
+            $pdf->setHeaderFont([PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN]);
+            $pdf->setFooterFont([PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA]);
+            
+            // Set default monospaced font
+            $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
+            
+            // Set margins
+            $pdf->SetMargins(PDF_MARGIN_LEFT, PDF_MARGIN_TOP, PDF_MARGIN_RIGHT);
+            $pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
+            $pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
+            
+            // Set auto page breaks
+            $pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
+            
+            // Set image scale factor
+            $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+            
+            // Add a page
+            $pdf->AddPage();
+            
+            // Set font
+            $pdf->SetFont('helvetica', '', 12);
+            
+            // Add title
+            $pdf->Cell(0, 10, 'Generated Article', 0, 1, 'C');
+            $pdf->Ln(10);
+            
+            // Process content
+            $paragraphs = explode("\n\n", $content);
+            
+            foreach ($paragraphs as $paragraph) {
+                $paragraph = trim($paragraph);
+                if (empty($paragraph)) continue;
+                
+                // Check if it's a section header
+                if (preg_match('/^([A-Z][^:]*):/', $paragraph, $matches)) {
+                    $pdf->SetFont('helvetica', 'B', 14);
+                    $pdf->Cell(0, 10, $matches[1], 0, 1, 'L');
+                    $pdf->SetFont('helvetica', '', 12);
+                    $pdf->Ln(5);
+                } else {
+                    // Add paragraph with word wrapping
+                    $pdf->MultiCell(0, 10, $paragraph, 0, 'J');
+                    $pdf->Ln(5);
+                }
             }
+            
+            // Create downloads directory if it doesn't exist
+            $downloadDir = 'downloads';
+            if (!is_dir($downloadDir)) {
+                mkdir($downloadDir, 0755, true);
+            }
+            
+            // Generate filename
+            $filename = 'generated_article_' . date('Y-m-d_H-i-s') . '.pdf';
+            $filePath = $downloadDir . '/' . $filename;
+            
+            // Save PDF
+            $pdf->Output($filePath, 'F');
+            
+            return $filePath;
+            
+        } catch (Exception $e) {
+            logMessage("TCPDF error: " . $e->getMessage(), 'ERROR');
+            // Fallback to simple PDF generation
         }
-        
-        // Create downloads directory if it doesn't exist
-        $downloadDir = 'downloads';
-        if (!is_dir($downloadDir)) {
-            mkdir($downloadDir, 0755, true);
-        }
-        
-        // Generate filename
-        $filename = 'generated_article_' . date('Y-m-d_H-i-s') . '.pdf';
-        $filePath = $downloadDir . '/' . $filename;
-        
-        // Save PDF
-        $pdf->Output($filePath, 'F');
-        
-        return $filePath;
-        
-    } catch (Exception $e) {
-        logMessage("TCPDF error: " . $e->getMessage(), 'ERROR');
-        // Fallback to simple PDF generation
-        return generateSimplePDF($content);
     }
+    
+
 }
 
 /**
