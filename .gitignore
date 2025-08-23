@@ -1,0 +1,177 @@
+# AI-Powered Journal Article Generator - Git Ignore File
+
+# Configuration files with sensitive data
+config.php
+.env
+.env.local
+.env.production
+
+# Generated files and downloads
+downloads/
+logs/
+cache/
+uploads/
+
+# Vendor dependencies
+vendor/
+node_modules/
+
+# Composer
+composer.lock
+composer.phar
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+
+# Log files
+*.log
+*.txt
+
+# Cache files
+*.cache
+
+# Backup files
+*.sql
+*.zip
+*.tar.gz
+
+# Test coverage
+coverage/
+phpunit.xml
+
+# Build artifacts
+build/
+dist/
+
+# Environment specific files
+*.local
+*.production
+*.staging
+
+# Security
+.htpasswd
+.htaccess.local
+
+# Database files
+*.db
+*.sqlite
+
+# Session files
+sessions/
+
+# File uploads
+uploads/
+
+# Generated documents
+*.docx
+*.pdf
+*.doc
+
+# API keys and secrets
+secrets/
+keys/
+api_keys.txt
+
+# Error logs
+error_log
+access_log
+
+# PHP specific
+*.php~
+*.php.bak
+
+# Apache specific
+.htaccess.local
+
+# Nginx specific
+nginx.conf.local
+
+# SSL certificates
+*.pem
+*.key
+*.crt
+*.csr
+
+# Backup directories
+backup/
+backups/
+
+# Temporary directories
+tmp/
+temp/
+
+# User uploads
+user_uploads/
+
+# Generated content
+generated/
+output/
+
+# Cache directories
+cache/
+caches/
+
+# Session storage
+sessions/
+session/
+
+# Application logs
+app.log
+debug.log
+error.log
+access.log
+
+# Performance monitoring
+*.prof
+*.xhprof
+
+# Database dumps
+*.sql
+*.dump
+
+# Configuration backups
+config.backup.php
+config.old.php
+
+# Development files
+dev/
+development/
+
+# Testing files
+test/
+tests/
+testing/
+
+# Documentation builds
+docs/build/
+docs/_build/
+
+# Package files
+*.tgz
+*.tar
+*.gz
+
+# Archive files
+*.zip
+*.rar
+*.7z
