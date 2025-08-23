@@ -1,0 +1,225 @@
+# AI-Powered Journal Article Generator - Apache Configuration
+# This file provides security, performance, and SEO optimizations
+
+# Enable rewrite engine
+RewriteEngine On
+
+# Security headers
+<IfModule mod_headers.c>
+    # Prevent clickjacking
+    Header always append X-Frame-Options SAMEORIGIN
+    
+    # Prevent MIME type sniffing
+    Header always set X-Content-Type-Options nosniff
+    
+    # Enable XSS protection
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # Referrer policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # Content Security Policy
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self';"
+    
+    # Remove server signature
+    Header unset Server
+    Header unset X-Powered-By
+</IfModule>
+
+# Security measures
+<IfModule mod_rewrite.c>
+    # Block access to sensitive files
+    RewriteRule ^(config\.php|composer\.(json|lock)|\.env|\.git|logs/|cache/) - [F,L]
+    
+    # Block access to backup files
+    RewriteRule \.(bak|backup|old|tmp|temp)$ - [F,L]
+    
+    # Block access to hidden files
+    RewriteRule ^\. - [F,L]
+</IfModule>
+
+# Block access to sensitive directories
+<FilesMatch "^(config\.php|composer\.(json|lock)|\.env|\.htaccess|\.gitignore)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to log files
+<FilesMatch "\.(log|txt)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to cache directory
+<Directory "cache">
+    Order allow,deny
+    Deny from all
+</Directory>
+
+# Block access to logs directory
+<Directory "logs">
+    Order allow,deny
+    Deny from all
+</Directory>
+
+# Block access to vendor directory (if exists)
+<Directory "vendor">
+    Order allow,deny
+    Deny from all
+</Directory>
+
+# Allow access to downloads directory for file downloads
+<Directory "downloads">
+    Order allow,deny
+    Allow from all
+    
+    # Set proper MIME types
+    <FilesMatch "\.(docx|pdf|txt)$">
+        Header set Content-Disposition "attachment"
+    </FilesMatch>
+    
+    # Prevent execution of uploaded files
+    <FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|jsp|asp|sh|cgi)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</Directory>
+
+# Performance optimizations
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # Cache static assets
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType font/woff "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 month"
+    
+    # Cache HTML for shorter time
+    ExpiresByType text/html "access plus 1 hour"
+    
+    # No cache for PHP files
+    ExpiresByType application/x-httpd-php "access plus 0 seconds"
+</IfModule>
+
+# Compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+</IfModule>
+
+# Error handling
+ErrorDocument 403 /error/403.html
+ErrorDocument 404 /error/404.html
+ErrorDocument 500 /error/500.html
+
+# Custom error pages
+<IfModule mod_rewrite.c>
+    RewriteRule ^error/([0-9]{3})\.html$ - [L]
+</IfModule>
+
+# Rate limiting (if mod_ratelimit is available)
+<IfModule mod_ratelimit.c>
+    <Location "/generate_article.php">
+        SetOutputFilter RATE_LIMIT
+        SetEnv rate-limit 10
+    </Location>
+</IfModule>
+
+# Prevent access to PHP files in uploads (if any)
+<Directory "uploads">
+    <FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|jsp|asp|sh|cgi)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</Directory>
+
+# Block common attack patterns
+<IfModule mod_rewrite.c>
+    # Block SQL injection attempts
+    RewriteCond %{QUERY_STRING} (\<|%3C).*script.*(\>|%3E) [NC,OR]
+    RewriteCond %{QUERY_STRING} GLOBALS(=|\[|\%[0-9A-Z]{0,2}) [OR]
+    RewriteCond %{QUERY_STRING} _REQUEST(=|\[|\%[0-9A-Z]{0,2}) [OR]
+    RewriteCond %{QUERY_STRING} proc/self/environ [OR]
+    RewriteCond %{QUERY_STRING} mosConfig [OR]
+    RewriteCond %{QUERY_STRING} base64_(en|de)code [OR]
+    RewriteCond %{QUERY_STRING} (<|%3C)([^s]*s)+cript.*(>|%3E) [NC,OR]
+    RewriteCond %{QUERY_STRING} (\<|%3C).*iframe.*(\>|%3E) [NC]
+    RewriteRule .* - [F]
+    
+    # Block file inclusion attempts
+    RewriteCond %{QUERY_STRING} (\<|%3C).*iframe.*(\>|%3E) [NC,OR]
+    RewriteCond %{QUERY_STRING} (\<|%3C).*object.*(\>|%3E) [NC,OR]
+    RewriteCond %{QUERY_STRING} (\<|%3C).*embed.*(\>|%3E) [NC]
+    RewriteRule .* - [F]
+</IfModule>
+
+# Block bad bots
+<IfModule mod_rewrite.c>
+    RewriteCond %{HTTP_USER_AGENT} ^$ [OR]
+    RewriteCond %{HTTP_USER_AGENT} ^(java|curl|wget) [NC,OR]
+    RewriteCond %{HTTP_USER_AGENT} ^.*(libwww-perl|curl|wget|python|nikto|wkito|pikto|acunetix).* [NC,OR]
+    RewriteCond %{HTTP_USER_AGENT} ^.*(winhttp|HTTrack|clshttp|archiver|loader|email|harvest|extract|grab|miner).* [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
+
+# Prevent access to .htaccess
+<Files .htaccess>
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Prevent access to README files
+<Files README>
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Set default character set
+AddDefaultCharset UTF-8
+
+# Force HTTPS (uncomment if using SSL)
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Custom MIME types
+<IfModule mod_mime.c>
+    AddType application/vnd.openxmlformats-officedocument.wordprocessingml.document .docx
+    AddType application/vnd.ms-word.document.12 .docx
+    AddType application/pdf .pdf
+    AddType text/plain .txt
+</IfModule>
+
+# File upload limits (if mod_php is used)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 12M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+    php_value memory_limit 256M
+</IfModule>
+
+# Prevent access to version control files
+<FilesMatch "\.(git|svn|hg|bzr|cvs)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to temporary files
+<FilesMatch "\.(tmp|temp|bak|backup|old|swp|swo)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
