@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Journal Article Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="main-title">
+                <i class="fas fa-brain"></i>
+                AI-Powered Journal Article Generator
+            </h1>
+            <p class="subtitle">Generate professional academic articles with AI assistance</p>
+        </header>
+
+        <main class="main-content">
+            <form id="articleForm" class="article-form">
+                <section class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-edit"></i>
+                        Article Information
+                    </h2>
+                    
+                    <div class="input-group">
+                        <label for="title" class="input-label">
+                            <i class="fas fa-heading"></i>
+                            Judul Artikel *
+                        </label>
+                        <input 
+                            type="text" 
+                            id="title" 
+                            name="title" 
+                            class="input-field" 
+                            placeholder="Masukkan judul artikel jurnal ilmiah..."
+                            required
+                        >
+                        <span class="error-message" id="title-error"></span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="abstract" class="input-label">
+                            <i class="fas fa-file-alt"></i>
+                            Abstrak *
+                        </label>
+                        <textarea 
+                            id="abstract" 
+                            name="abstract" 
+                            class="input-field textarea" 
+                            rows="6"
+                            placeholder="Tulis abstrak artikel yang menjelaskan tujuan, metode, hasil, dan kesimpulan penelitian..."
+                            required
+                        ></textarea>
+                        <span class="error-message" id="abstract-error"></span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="keywords" class="input-label">
+                            <i class="fas fa-tags"></i>
+                            Kata Kunci *
+                        </label>
+                        <input 
+                            type="text" 
+                            id="keywords" 
+                            name="keywords" 
+                            class="input-field" 
+                            placeholder="artificial intelligence, machine learning, deep learning (pisahkan dengan koma)"
+                            required
+                        >
+                        <span class="error-message" id="keywords-error"></span>
+                        <small class="input-help">Pisahkan kata kunci dengan koma</small>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="references" class="input-label">
+                            <i class="fas fa-book"></i>
+                            Daftar Referensi
+                        </label>
+                        <textarea 
+                            id="references" 
+                            name="references" 
+                            class="input-field textarea" 
+                            rows="8"
+                            placeholder="Tempelkan daftar referensi di sini (format APA/IEEE)...&#10;&#10;Contoh:&#10;Smith, J. (2023). Artificial Intelligence in Academia. Journal of AI Research, 15(2), 123-145.&#10;&#10;Doe, A., & Johnson, B. (2022). Machine Learning Applications. IEEE Transactions on AI, 8(3), 67-89."
+                        ></textarea>
+                        <small class="input-help">Opsional: Masukkan referensi yang sudah ada atau biarkan kosong untuk pencarian otomatis</small>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="authors" class="input-label">
+                            <i class="fas fa-users"></i>
+                            Penulis (Opsional)
+                        </label>
+                        <input 
+                            type="text" 
+                            id="authors" 
+                            name="authors" 
+                            class="input-field" 
+                            placeholder="Nama Penulis 1, Nama Penulis 2, dst."
+                        >
+                        <small class="input-help">Masukkan nama penulis artikel</small>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-cogs"></i>
+                        Template & Formatting
+                    </h2>
+                    
+                    <div class="input-group">
+                        <label for="template-selector" class="input-label">
+                            <i class="fas fa-palette"></i>
+                            Pilih Template Format
+                        </label>
+                        <select id="template-selector" name="template_format" class="input-field">
+                            <option value="indonesian_standard">Format Jurnal Indonesia</option>
+                            <option value="ieee">IEEE Format</option>
+                            <option value="apa">APA Format</option>
+                            <option value="elsevier">Elsevier Format</option>
+                            <option value="springer">Springer Format</option>
+                            <option value="acm">ACM Format</option>
+                            <option value="nature">Nature Format</option>
+                        </select>
+                        <small class="input-help">Pilih format template sesuai jurnal target</small>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <i class="fas fa-text-height"></i>
+                            Opsi Formatting Lanjutan
+                        </label>
+                        <div class="formatting-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="include-figures" name="include_figures" checked>
+                                <span class="checkmark"></span>
+                                Sertakan placeholder untuk gambar/grafik
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="include-tables" name="include_tables" checked>
+                                <span class="checkmark"></span>
+                                Sertakan placeholder untuk tabel
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="detailed-methodology" name="detailed_methodology" checked>
+                                <span class="checkmark"></span>
+                                Metodologi yang detail
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="statistical-analysis" name="statistical_analysis">
+                                <span class="checkmark"></span>
+                                Sertakan analisis statistik
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="template" class="input-label">
+                            <i class="fas fa-file-upload"></i>
+                            Upload Template Artikel (Opsional)
+                        </label>
+                        <div class="file-upload-container">
+                            <input 
+                                type="file" 
+                                id="template" 
+                                name="template" 
+                                class="file-input" 
+                                accept=".doc,.docx,.pdf"
+                            >
+                            <label for="template" class="file-upload-label">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span class="file-upload-text">Pilih file template (.doc, .docx, .pdf)</span>
+                            </label>
+                            <div class="file-info" id="file-info"></div>
+                        </div>
+                        <small class="input-help">Upload template khusus jika diperlukan</small>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <div class="action-buttons">
+                        <button type="button" id="searchReferencesBtn" class="btn btn-secondary">
+                            <i class="fas fa-search"></i>
+                            Cari Referensi Otomatis
+                        </button>
+                        <button type="submit" id="generateBtn" class="btn btn-primary">
+                            <span class="btn-text">
+                                <i class="fas fa-magic"></i>
+                                Generate Artikel
+                            </span>
+                            <span class="btn-loading" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                Generating...
+                            </span>
+                        </button>
+                    </div>
+                </section>
+            </form>
+
+            <section class="output-section" id="outputSection" style="display: none;">
+                <h2 class="section-title">
+                    <i class="fas fa-file-download"></i>
+                    Hasil Generate
+                </h2>
+                <div class="output-content" id="outputContent">
+                    <!-- Status dan hasil akan ditampilkan di sini -->
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 AI-Powered Journal Article Generator. Built with ❤️ for academic community.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
