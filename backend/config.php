@@ -14,4 +14,4 @@ if (!defined('SEMANTIC_SCHOLAR_BASE')) {
     define('SEMANTIC_SCHOLAR_BASE', 'https://api.semanticscholar.org/graph/v1');
 }
 
-date_default_timezone_set('UTC');
+date_default_timezone_set('UTC+7');
